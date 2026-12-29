@@ -3,6 +3,7 @@
 一个轻量的「本机抓取窗口文本 → 云端解析并调用大模型 → 返回答案」示例项目。
 
 - **服务端（FastAPI）**：`/solve` 接收客户端上传的原始控件文本块，在服务端解析题型并调用 DeepSeek/OpenAI 兼容模型；提供 `/v1/chat/completions` 对话代理；包含鉴权、限流、失败封禁、IP 白名单。
+- **客户端（Windows / Python）**：`client/exam_parse.py` 只负责抓取答题窗口的原始控件文本块并发给服务端，在 IDLE/控制台打印答案；不在客户端保存模型 Key 或解析逻辑。`client/chat_deepseek.py` 为纯对话客户端。
 - **离线依赖**：`client/How to use/` 内含 `pywinauto 0.6.9` 源码包、`requests` 及依赖的 wheel，以及批处理安装脚本，适合新机器离线/弱网安装。
 - **本地与服务器部署**：venv + systemd 一键安装、Docker Compose、直接 `uvicorn` 运行均可。
 
@@ -244,6 +245,14 @@ cd client
 - 缺少 `requests` / `pywin32` / `pywinauto` 会给出明确提示
 - 屏蔽 `pywinauto` 的 32 位/权限 `UserWarning`，避免干扰 IDLE 输出
 
+### 纯对话客户端
+
+```powershell
+$env:DEEPSEEK_API_KEY = "sk-你的Key"
+& "C:\Program Files\Python312\python.exe" -X utf8 chat_deepseek.py
+# 或问一句就退出：
+& "C:\Program Files\Python312\python.exe" -X utf8 chat_deepseek.py "解释一下装饰器"
+```
 
 ---
 
