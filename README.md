@@ -22,6 +22,7 @@ exam-chain-open-source/
 ├── client/
 │   ├── exam_parse.py          # 本机抓取窗口文本块 → 云端 /solve → 打印答案（最小客户端）
 │   ├── chat_deepseek.py       # 纯对话客户端（直连 DeepSeek）
+│   ├── 自用.py                # 本机机抓取窗口文本块 → （直连 DeepSeek）→ 打印答案（最小客户端）
 │   ├── requirements.txt
 │   └── How to use/            # 离线依赖安装包
 │       ├── 1.txt
