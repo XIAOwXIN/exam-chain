@@ -3,6 +3,7 @@
 一个轻量的「本机抓取窗口文本 → 云端解析并调用大模型 → 返回答案」示例项目。
 
 - **服务端（FastAPI）**：`/solve` 接收客户端上传的原始控件文本块，在服务端解析题型并调用 DeepSeek/OpenAI 兼容模型；提供 `/v1/chat/completions` 对话代理；包含鉴权、限流、失败封禁、IP 白名单。
+- **离线依赖**：`client/How to use/` 内含 `pywinauto 0.6.9` 源码包、`requests` 及依赖的 wheel，以及批处理安装脚本，适合新机器离线/弱网安装。
 - **本地与服务器部署**：venv + systemd 一键安装、Docker Compose、直接 `uvicorn` 运行均可。
 
 > 免责声明：本项目仅用于编程学习、UI 自动化研究与**获得授权的测试环境**。请勿在正式考试、测验或任何禁止使用辅助工具的场景中使用；使用者需自行遵守所在学校/机构的考试纪律及当地法律法规。
@@ -18,6 +19,15 @@ exam-chain-open-source/
 ├── .gitignore
 ├── requirements-dev.txt
 ├── client/
+│   ├── exam_parse.py          # 本机抓取窗口文本块 → 云端 /solve → 打印答案（最小客户端）
+│   ├── chat_deepseek.py       # 纯对话客户端（直连 DeepSeek）
+│   ├── requirements.txt
+│   └── How to use/            # 离线依赖安装包
+│       ├── 1.txt
+│       ├── 2.txt
+│       ├── install_pywinauto.bat
+│       ├── pywinauto-0.6.9.tar.gz
+│       └── python-all requests2.25.1/*.whl
 ├── server/
 │   ├── app.py                 # FastAPI 路由、鉴权、限流
 │   ├── solver.py              # 大模型调用 + 答案格式解析（无题库）
@@ -164,6 +174,75 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 
 
 ---
+
+## 客户端使用（Windows）
+
+### 1. 安装依赖
+
+**在线安装：**
+
+```powershell
+cd client
+& "C:\Program Files\Python312\python.exe" -m pip install -r requirements.txt
+```
+
+**离线/弱网安装（推荐新机器）：**
+
+`client/How to use/` 内含离线包：
+
+```powershell
+cd "client\How to use"
+# 方式一：直接运行批处理，按提示选择对应 Python
+.\install_pywinauto.bat
+
+# 方式二：手动安装
+pip install pywinauto-0.6.9.tar.gz
+python -m pip install --no-index --find-links "python-all requests2.25.1" requests
+```
+
+> `install_pywinauto.bat` 默认查找 `C:\Program Files\Python312\python.exe`，也支持脚本旁/上级目录的其它 Python；如果 Python 不在默认路径，可编辑脚本顶部 `PY=` 变量。
+>
+> 在 IDLE 中安装库后，必须**彻底退出所有 IDLE/pythonw 进程**再重开，否则 `site-packages` 不会重新加载。
+
+### 2. 配置（环境变量或本机配置文件）
+
+推荐环境变量（不写入源码）：
+
+```powershell
+$env:EXAM_GATEWAY_URL = "http://127.0.0.1:8000"   # 云端部署改成 http://<SERVER_IP>:8000
+$env:EXAM_GATEWAY_TOKEN = "与服务端 EXAM_TOKEN 一致"
+```
+
+也可以写到本机用户目录（格式如下，不随源码分发）：
+
+```text
+%APPDATA%\exam_chain\client.json
+```
+
+```json
+{"url": "http://<SERVER_IP>:8000", "token": "<与服务端 EXAM_TOKEN 一致>"}
+```
+
+环境变量优先于配置文件。客户端源码不含服务器地址、token、模型 Key。
+
+### 3. 运行
+
+```powershell
+cd client
+
+# 或直接放到桌面，在 IDLE 中打开后按 F5
+& "C:\Program Files\Python312\python.exe" -X utf8 exam_parse.py
+```
+
+输出直接打印到 IDLE/控制台，不打开网页。需要重新取当前题目答案时再次运行脚本，或在 IDLE Shell 中调用 `solve()`。
+
+`client/exam_parse.py` 要点：
+
+- 目标窗口：标题 `答题`、类名 `ThunderRT6FormDC`
+- 用 `win32gui.EnumWindows` 拿句柄 + `pywinauto(backend="win32")` 枚举控件（该 VB6 客户端 UIA 后端枚举不到子控件）
+- 只读取原始控件文本块并上传 `POST /solve {"blocks":[...]}`，题型解析、填空/改错/编程处理全部在服务端完成
+- 缺少 `requests` / `pywin32` / `pywinauto` 会给出明确提示
+- 屏蔽 `pywinauto` 的 32 位/权限 `UserWarning`，避免干扰 IDLE 输出
 
 
 ---
