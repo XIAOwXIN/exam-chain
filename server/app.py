@@ -343,3 +343,12 @@ def stats(request: Request,
     }
 
 
+# ----------------------------------------------------------------------------
+# OpenAI 兼容代理
+# ----------------------------------------------------------------------------
+try:
+    import llm_proxy
+    llm_proxy.register(app, require_auth, client_ip)
+    LOG.info("OpenAI 兼容代理已挂载：/v1/chat/completions")
+except Exception as e:      # noqa: BLE001
+    LOG.warning("代理挂载失败（不影响 /solve）：%s", e)

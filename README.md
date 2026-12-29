@@ -67,6 +67,8 @@ Windows 客户端
 | `GET /whoami` | 返回请求方 IP、白名单状态（排错用） |
 | `POST /solve` | 支持 `{"blocks":[...]}`（服务端解析，自动区分选择/判断/实操）或兼容 `{kind,stem,options}`；全部交给大模型 |
 | `GET /stats` | 请求统计（需 token） |
+| `POST /v1/chat/completions` | OpenAI 兼容对话代理，支持流式 |
+| `GET /v1/models` | 模型列表 |
 
 所有受保护接口都需要 `Authorization: Bearer <EXAM_TOKEN>`；`/solve`、`/v1` 的请求会经过 IP 白名单（可选）、每 IP 限流、失败次数封禁。
 
@@ -290,6 +292,37 @@ Content-Type: application/json
 - `source: "llm"`：由大模型推理得出
 - 503：未配置 `LLM_API_KEY`，或模型调用失败
 
+### OpenAI 兼容代理
+
+```http
+POST /v1/chat/completions
+Authorization: Bearer <EXAM_TOKEN>
+Content-Type: application/json
+
+{
+  "model": "deepseek-chat",
+  "messages": [{"role": "user", "content": "你好"}],
+  "stream": false
+}
+```
+
+支持 `stream: true`（SSE）。`GET /v1/models` 返回服务器配置的模型。
+
+Python SDK 示例：
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://<SERVER_IP>:8000/v1",
+    api_key="<EXAM_TOKEN>",
+)
+resp = client.chat.completions.create(
+    model="deepseek-chat",
+    messages=[{"role": "user", "content": "你好"}],
+)
+print(resp.choices[0].message.content)
+```
 
 ---
 
