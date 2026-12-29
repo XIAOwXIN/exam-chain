@@ -1,0 +1,36 @@
+# 用法：cp .env.example .env，填写 EXAM_TOKEN 和 LLM_API_KEY，再 docker compose up -d --build
+services:
+  solver:
+    build: .
+    image: exam-chain-solver:1.0
+    container_name: solver
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      EXAM_TOKEN: "${EXAM_TOKEN:?set EXAM_TOKEN in .env}"
+      LLM_BASE_URL: "https://api.deepseek.com/v1"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_MODEL: "deepseek-chat"
+      LLM_TIMEOUT: "20"
+      DB_PATH: "/app/data/requests.db"
+      LOG_LEVEL: "INFO"
+      ALLOW_IPS: "${ALLOW_IPS:-}"
+      RATE_LIMIT: "${RATE_LIMIT:-120}"
+      FAIL_LIMIT: "${FAIL_LIMIT:-10}"
+      BAN_MINUTES: "${BAN_MINUTES:-30}"
+      PROXY_DAILY_LIMIT: "${PROXY_DAILY_LIMIT:-0}"
+    volumes:
+      - solver-data:/app/data
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  solver-data:

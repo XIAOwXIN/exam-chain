@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Runtime / secrets
+.env
+.env.*
+!.env.example
+requests.db
+*.db
+*.sqlite
+*.sqlite3
+answers.jsonl
+answers.json
+runtime.log
+*.log
+*.bak
+*.bak.*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+*.zip
+*.egg-info/
